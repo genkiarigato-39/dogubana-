@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="icon.png" />
+<link rel="apple-touch-icon" href="icon.png" />
+<meta name="apple-mobile-web-app-title" content="わたしの道具棚" />
+<title>わたしの道具棚</title>
+<style>
+  :root{
+    --bg:#fdf6ee;
+    --bg-soft:#f7ead9;
+    --card:#fffdf9;
+    --card-border:#ecdcc6;
+    --ink:#3d2f26;
+    --ink-soft:#7a6552;
+    --ink-faint:#a68d76;
+    --accent:#d96f3c;
+    --accent-strong:#c25a28;
+    --accent-soft:#fbe3d3;
+    --accent-ink:#8a3d16;
+    --good:#4c7a4f;
+    --danger:#b3402e;
+    --danger-soft:#fbe7e1;
+    --shadow:0 2px 10px rgba(93,58,28,.08), 0 10px 28px rgba(93,58,28,.06);
+    --radius:18px;
+    --bottom-padding:0px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#221a15;
+      --bg-soft:#2c211a;
+      --card:#2f241d;
+      --card-border:#4a382b;
+      --ink:#f3e7d8;
+      --ink-soft:#c9ae94;
+      --ink-faint:#9a7f67;
+      --accent:#e8895a;
+      --accent-strong:#f09a6d;
+      --accent-soft:#4a2e1e;
+      --accent-ink:#f6c39c;
+      --good:#8fbf92;
+      --danger:#e58a76;
+      --danger-soft:#4a2a22;
+      --shadow:0 2px 10px rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.25);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
+    line-height:1.6;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,input,textarea,select{font:inherit;color:inherit}
+  button{min-height:44px;cursor:pointer}
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px 48px}
+
+  /* ---------- companion ---------- */
+  .companion-zone{
+    display:flex;align-items:flex-end;gap:14px;
+    padding:26px 4px 6px;
+  }
+  .companion-btn{
+    background:none;border:none;padding:6px;min-height:0;
+    flex:0 0 auto;line-height:0;border-radius:20px;
+  }
+  .companion-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .companion{width:104px;height:122px;display:block;overflow:visible}
+  .companion .sway{
+    transform-origin:50% 96%;
+    animation:sway 3.6s ease-in-out infinite;
+  }
+  @keyframes sway{
+    0%,100%{transform:rotate(-2deg)}
+    50%{transform:rotate(2.2deg)}
+  }
+  .companion .eye{
+    transform-origin:center;transform-box:fill-box;
+    animation:blink 4.6s infinite;
+  }
+  @keyframes blink{
+    0%,91%,98%,100%{transform:scaleY(1)}
+    94%{transform:scaleY(.3)}
+  }
+  .companion .arm-l,.companion .arm-r{transform-origin:top center;transform-box:fill-box;transition:transform .25s ease}
+  .companion-wrap.is-happy .companion .sway{animation:happy-jump .62s cubic-bezier(.34,1.56,.64,1) 2}
+  @keyframes happy-jump{
+    0%,100%{transform:translateY(0) rotate(0deg)}
+    30%{transform:translateY(-14px) rotate(-3deg)}
+    60%{transform:translateY(0) rotate(2deg)}
+    80%{transform:translateY(-6px) rotate(0deg)}
+  }
+  .companion-wrap.is-happy .arm-l{transform:rotate(38deg)}
+  .companion-wrap.is-happy .arm-r{transform:rotate(-38deg)}
+  .companion-wrap.is-happy .mouth-open{opacity:1}
+  .companion-wrap.is-happy .mouth-smile{opacity:0}
+  .mouth-open{opacity:0;transition:opacity .15s}
+  .mouth-smile{transition:opacity .15s}
+  .eye-happy{opacity:0;transition:opacity .15s}
+  .eye-normal{transition:opacity .15s}
+  .companion-wrap.is-happy .eye-happy{opacity:1}
+  .companion-wrap.is-happy .eye-normal{opacity:0}
+  .bubble{
+    position:relative;background:var(--card);border:1.5px solid var(--card-border);
+    border-radius:16px;padding:10px 14px;font-size:.95rem;box-shadow:var(--shadow);
+    max-width:300px;margin-bottom:26px;min-height:48px;display:flex;align-items:center;
+  }
+  .bubble::before{
+    content:"";position:absolute;left:-7px;bottom:16px;width:12px;height:12px;
+    background:var(--card);border-left:1.5px solid var(--card-border);border-bottom:1.5px solid var(--card-border);
+    transform:rotate(45deg);
+  }
+  .bubble p{margin:0}
+  .bubble .bubble-sub{display:block;font-size:.78rem;color:var(--ink-faint);margin-top:2px}
+
+  h1.shelf-title{font-size:1.45rem;margin:10px 0 2px;letter-spacing:.02em}
+  .shelf-lead{margin:0 0 18px;color:var(--ink-soft);font-size:.92rem}
+
+  /* ---------- shelf ---------- */
+  .shelf-label{font-size:.82rem;font-weight:700;color:var(--ink-soft);letter-spacing:.08em;margin:22px 0 10px}
+  .tool-list{display:grid;gap:12px}
+  .tool-card{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+    background:var(--card);border:1.5px solid var(--card-border);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);min-height:76px;
+  }
+  .tool-card:active{transform:scale(.99)}
+  .tool-ico{
+    flex:0 0 auto;width:48px;height:48px;border-radius:14px;background:var(--accent-soft);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .tool-ico svg{width:26px;height:26px}
+  .tool-main{flex:1 1 auto;min-width:0}
+  .tool-name{font-weight:700;font-size:1.05rem;display:block}
+  .tool-desc{font-size:.85rem;color:var(--ink-soft);display:block;margin-top:1px}
+  .tool-meta{font-size:.8rem;color:var(--ink-faint);white-space:nowrap}
+  .tool-arrow{color:var(--ink-faint);font-size:1.2rem;flex:0 0 auto}
+  .shelf-note{
+    margin-top:14px;border:1.5px dashed var(--card-border);border-radius:var(--radius);
+    padding:14px 16px;color:var(--ink-soft);font-size:.88rem;background:transparent;
+  }
+  .shelf-note strong{color:var(--ink)}
+
+  /* ---------- data panel ---------- */
+  .panel{
+    background:var(--card);border:1.5px solid var(--card-border);border-radius:var(--radius);
+    padding:18px 16px;box-shadow:var(--shadow);
+  }
+  .panel h2{font-size:1rem;margin:0 0 6px}
+  .panel p{margin:0 0 12px;font-size:.88rem;color:var(--ink-soft)}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px}
+  .btn{
+    border-radius:999px;border:1.5px solid var(--card-border);background:var(--card);
+    padding:8px 18px;font-weight:600;font-size:.92rem;min-height:44px;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn-primary:active{background:var(--accent-strong)}
+  @media (prefers-color-scheme: dark){.btn-primary{color:#241207}}
+  .btn-danger{color:var(--danger);border-color:var(--danger)}
+  .btn-ghost{border-color:transparent;background:transparent;color:var(--ink-soft);font-weight:500}
+  .btn-small{min-height:38px;padding:4px 14px;font-size:.86rem}
+  .status-msg{font-size:.88rem;margin-top:12px;min-height:1.4em}
+  .status-msg.ok{color:var(--good)}
+  .status-msg.err{color:var(--danger)}
+  .confirm-box{
+    margin-top:12px;background:var(--danger-soft);border-radius:12px;padding:12px 14px;font-size:.9rem;
+  }
+  .confirm-box p{color:var(--ink);margin:0 0 10px}
+  .file-input{display:none}
+
+  /* ---------- tool view ---------- */
+  .view-head{display:flex;align-items:center;gap:10px;padding:18px 0 4px}
+  .back-btn{
+    border:1.5px solid var(--card-border);background:var(--card);border-radius:999px;
+    padding:6px 16px 6px 12px;font-weight:600;font-size:.92rem;min-height:44px;
+    display:inline-flex;align-items:center;gap:4px;box-shadow:var(--shadow);
+  }
+  .view-head h1{font-size:1.3rem;margin:0}
+  .mini-companion{margin-left:auto;line-height:0}
+  .mini-companion svg{width:44px;height:51px;display:block}
+  .tool-lead{color:var(--ink-soft);font-size:.9rem;margin:6px 0 16px}
+
+  .composer{
+    background:var(--card);border:1.5px solid var(--card-border);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);
+  }
+  .composer label{font-weight:700;font-size:.95rem;display:block;margin-bottom:8px}
+  .composer textarea{
+    width:100%;border:1.5px solid var(--card-border);border-radius:12px;background:var(--bg);
+    padding:12px;font-size:1rem;line-height:1.55;resize:vertical;min-height:64px;
+  }
+  .composer textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+  .composer-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+  .char-hint{font-size:.8rem;color:var(--ink-faint)}
+  .record-btn{min-width:128px;justify-content:center}
+
+  .entries-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 0 4px}
+  .entries-head h2{font-size:1rem;margin:0}
+  .day-group{margin-top:18px}
+  .day-title{
+    display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:.95rem;
+  }
+  .day-title .dow{font-size:.8rem;color:var(--ink-faint);font-weight:500}
+  .day-title .today-badge{
+    font-size:.72rem;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);
+    border-radius:999px;padding:1px 9px;
+  }
+  .entry{
+    background:var(--card);border:1.5px solid var(--card-border);border-radius:14px;
+    padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow);
+  }
+  .entry-text{margin:0;font-size:1rem;white-space:pre-wrap;word-break:break-word}
+  .entry-foot{display:flex;align-items:center;gap:6px;margin-top:8px}
+  .entry-time{font-size:.78rem;color:var(--ink-faint);margin-right:auto}
+  .entry-btn{
+    border:none;background:transparent;color:var(--ink-soft);font-size:.85rem;font-weight:600;
+    min-height:38px;padding:4px 10px;border-radius:8px;
+  }
+  .entry-btn.danger{color:var(--danger)}
+  .entry-edit textarea{
+    width:100%;border:1.5px solid var(--card-border);border-radius:10px;background:var(--bg);
+    padding:10px;font-size:1rem;resize:vertical;min-height:56px;
+  }
+  .entry-edit textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+  .entry-edit .btn-row{margin-top:8px}
+  .entry-confirm{font-size:.9rem}
+  .entry-confirm p{margin:0 0 8px}
+  .empty-state{
+    text-align:center;color:var(--ink-soft);padding:34px 16px;font-size:.92rem;
+    border:1.5px dashed var(--card-border);border-radius:var(--radius);margin-top:14px;
+  }
+  .empty-state .big{font-size:1.02rem;color:var(--ink);font-weight:700;display:block;margin-bottom:4px}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:var(--ink);color:var(--bg);
+    padding:10px 20px;border-radius:999px;font-size:.9rem;font-weight:600;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;
+    max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  [hidden]{display:none !important}
+  @media (prefers-reduced-motion: reduce){
+    .companion .sway,.companion .eye{animation:none}
+    .companion-wrap.is-happy .companion .sway{animation:none}
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= 棚（ホーム） ================= -->
+  <section id="view-shelf">
+    <div class="companion-zone">
+      <div class="companion-wrap" id="companionWrap">
+        <button class="companion-btn" id="companionBtn" type="button" aria-label="相棒をタップ">
+          <svg class="companion" viewBox="0 0 120 140" shape-rendering="crispEdges" role="img" aria-label="小さな相棒">
+            <g class="sway">
+              <!-- ground shadow -->
+              <rect x="35" y="132" width="50" height="4" fill="#7a6552" opacity=".16"/>
+              <!-- back hair -->
+              <polygon points="28,32 32,16 44,8 76,8 88,16 92,32 92,68 85,74 35,74 28,68" fill="#dddade"/>
+              <polygon points="60,8 76,8 88,16 92,32 92,68 85,74 60,74" fill="#cfccd4"/>
+              <!-- legs -->
+              <rect x="48" y="114" width="9" height="12" fill="#3a3f47"/>
+              <rect x="63" y="114" width="9" height="12" fill="#343943"/>
+              <!-- shoes -->
+              <polygon points="45,126 59,126 60,133 44,133" fill="#2f2b28"/>
+              <polygon points="61,126 75,126 76,133 60,133" fill="#2f2b28"/>
+              <rect x="44" y="131" width="16" height="2" fill="#d8d5cc"/>
+              <rect x="60" y="131" width="16" height="2" fill="#cfccc2"/>
+              <!-- neck -->
+              <rect x="55" y="66" width="10" height="10" fill="#f3ddc0"/>
+              <!-- jacket -->
+              <polygon points="38,76 82,76 88,84 88,108 84,116 36,116 32,108 32,84" fill="#46684f"/>
+              <polygon points="60,76 82,76 88,84 88,108 84,116 60,116" fill="#3d5c45"/>
+              <polygon points="34,107 86,107 84,116 36,116" fill="#35503c"/>
+              <polygon points="48,73 72,73 74,82 46,82" fill="#35503c"/>
+              <polygon points="54,73 66,73 64,80 56,80" fill="#2c2c30"/>
+              <rect x="59" y="82" width="2" height="27" fill="#cfd4c8"/>
+              <rect x="58" y="85" width="4" height="5" fill="#9aa294"/>
+              <!-- arms -->
+              <g class="arm-l">
+                <polygon points="33,78 24,82 22,104 24,110 35,110 37,90" fill="#46684f"/>
+                <polygon points="24,84 27,85 26,105 23,104" fill="#eef0e8"/>
+                <polygon points="25,110 33,110 33,116 29,118 25,116" fill="#fbeed9"/>
+              </g>
+              <g class="arm-r">
+                <polygon points="87,78 96,82 98,104 96,110 85,110 83,90" fill="#3d5c45"/>
+                <polygon points="93,85 96,84 97,104 94,105" fill="#e2e5da"/>
+                <polygon points="87,110 95,110 95,116 91,118 87,116" fill="#f3ddc0"/>
+              </g>
+              <!-- face -->
+              <polygon points="38,34 82,34 86,44 86,56 80,66 70,70 50,70 40,66 34,56 34,44" fill="#fbeed9"/>
+              <!-- side locks -->
+              <polygon points="29,32 37,32 37,60 33,67 29,58" fill="#e3e1e6"/>
+              <polygon points="83,32 91,32 91,58 87,67 83,60" fill="#d5d3da"/>
+              <!-- braids -->
+              <g>
+                <polygon points="29,63 41,63 39,75 31,75" fill="#eae8e1"/>
+                <polygon points="30,75 40,75 38,87 32,87" fill="#d8d5cc"/>
+                <polygon points="31,87 39,87 37,98 33,98" fill="#eae8e1"/>
+                <rect x="31" y="98" width="9" height="5" fill="#35503c"/>
+                <polygon points="32,103 39,103 35,110" fill="#d8d5cc"/>
+              </g>
+              <g>
+                <polygon points="79,63 91,63 89,75 81,75" fill="#eae8e1"/>
+                <polygon points="80,75 90,75 88,87 82,87" fill="#d8d5cc"/>
+                <polygon points="81,87 89,87 87,98 83,98" fill="#eae8e1"/>
+                <rect x="80" y="98" width="9" height="5" fill="#35503c"/>
+                <polygon points="81,103 88,103 85,110" fill="#d8d5cc"/>
+              </g>
+              <!-- bangs -->
+              <polygon points="31,40 31,24 39,13 53,9 67,9 81,13 89,24 89,40 82,31 78,41 72,30 66,40 59,29 51,40 45,30 39,41 35,31" fill="#efedf2"/>
+              <polygon points="39,13 53,9 60,9 48,16 41,20" fill="#f7f6f9"/>
+              <!-- star hairpin -->
+              <polygon points="83,19 84.8,23.2 89.4,23.4 86.2,26.4 87.2,30.9 83,28.6 78.8,30.9 79.8,26.4 76.6,23.4 81.2,23.2" fill="#f2c14e" stroke="#d99a2b" stroke-width="1"/>
+              <!-- cheeks -->
+              <rect x="36" y="57" width="9" height="4" fill="#f2a18c" opacity=".55"/>
+              <rect x="38" y="61" width="5" height="2" fill="#f2a18c" opacity=".55"/>
+              <rect x="75" y="57" width="9" height="4" fill="#f2a18c" opacity=".55"/>
+              <rect x="77" y="61" width="5" height="2" fill="#f2a18c" opacity=".55"/>
+              <!-- sleepy droopy eyes -->
+              <g class="eye eye-normal">
+                <polygon points="45,54 55,54 54,62 46,62" fill="#5d4750"/>
+                <rect x="48" y="56" width="4" height="6" fill="#2f2226"/>
+                <rect x="46" y="59" width="2" height="2" fill="#ffffff" opacity=".85"/>
+                <polygon points="41,52 59,50 59,54 41,57" fill="#463832"/>
+                <rect x="45" y="63" width="10" height="2" fill="#eccdb2" opacity=".7"/>
+              </g>
+              <g class="eye eye-normal">
+                <polygon points="65,54 75,54 74,62 66,62" fill="#5d4750"/>
+                <rect x="68" y="56" width="4" height="6" fill="#2f2226"/>
+                <rect x="72" y="59" width="2" height="2" fill="#ffffff" opacity=".85"/>
+                <polygon points="61,50 79,52 79,57 61,54" fill="#463832"/>
+                <rect x="65" y="63" width="10" height="2" fill="#eccdb2" opacity=".7"/>
+              </g>
+              <!-- happy eyes (smiling arcs) -->
+              <g class="eye-happy">
+                <polyline points="43,59 46,54 50,52 54,54 57,59" fill="none" stroke="#463832" stroke-width="2.6" stroke-linejoin="miter" stroke-linecap="square"/>
+                <polyline points="63,59 66,54 70,52 74,54 77,59" fill="none" stroke="#463832" stroke-width="2.6" stroke-linejoin="miter" stroke-linecap="square"/>
+              </g>
+              <!-- mouth -->
+              <polygon class="mouth-smile" points="57,63 63,63 62,66 58,66" fill="#b06a4f"/>
+              <g class="mouth-open">
+                <polygon points="54,62 66,62 64,69 56,69" fill="#8a4632"/>
+                <rect x="58" y="66" width="4" height="3" fill="#e58a76"/>
+              </g>
+            </g>
+          </svg>
+        </button>
+      </div>
+      <div class="bubble" aria-live="polite">
+        <p><span id="bubbleText">ここが、あなたの道具棚です。</span><span class="bubble-sub" id="bubbleSub">タップすると反応します</span></p>
+      </div>
+    </div>
+
+    <h1 class="shelf-title">わたしの道具棚</h1>
+    <p class="shelf-lead">小さな道具を、ひとつずつ足していく場所。データはこの端末の中にあり、いつでもファイルに持ち出せます。</p>
+
+    <p class="shelf-label">棚の道具</p>
+    <div class="tool-list">
+      <button class="tool-card" id="openHitokoto" type="button">
+        <span class="tool-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#c25a28" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </span>
+        <span class="tool-main">
+          <span class="tool-name">今日のひとこと</span>
+          <span class="tool-desc">短い一言を書いて、日付ごとにためていく道具</span>
+        </span>
+        <span class="tool-meta" id="hitokotoCount"></span>
+        <span class="tool-arrow" aria-hidden="true">›</span>
+      </button>
+    </div>
+    <div class="shelf-note">棚はまだ始まったばかりです。<strong>新しい道具ができたら、ここに並びます。</strong>道具ごとにデータは分かれているので、ひとつ増えても、ひとつ消えても、他には影響しません。</div>
+
+    <p class="shelf-label">データの管理</p>
+    <div class="panel">
+      <h2>持ち出し・読み込み・削除</h2>
+      <p>記録はこのブラウザの中に保存されています。ときどきファイルに書き出しておくと、機種変更やブラウザの整理のときにも安心です。</p>
+      <div class="btn-row">
+        <button class="btn" id="exportJsonBtn" type="button">JSONで書き出す</button>
+        <button class="btn" id="importJsonBtn" type="button">JSONを読み込む</button>
+        <input class="file-input" id="importFile" type="file" accept=".json,application/json" />
+        <button class="btn btn-danger" id="deleteAllBtn" type="button">すべてのデータを削除</button>
+      </div>
+      <div class="confirm-box" id="deleteConfirm" hidden>
+        <p>この端末に保存された<strong>すべての記録を削除</strong>します。元に戻せません。書き出したファイルがある場合、そのファイル自体は残ります。</p>
+        <div class="btn-row">
+          <button class="btn btn-danger" id="deleteAllYes" type="button">削除する</button>
+          <button class="btn" id="deleteAllNo" type="button">やめておく</button>
+        </div>
+      </div>
+      <p class="status-msg" id="dataStatus" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ================= 道具：今日のひとこと ================= -->
+  <section id="view-hitokoto" hidden>
+    <div class="view-head">
+      <button class="back-btn" id="backToShelf" type="button">‹ 棚にもどる</button>
+      <h1>今日のひとこと</h1>
+      <span class="mini-companion" aria-hidden="true">
+        <svg viewBox="0 0 120 140" shape-rendering="crispEdges"><g><polygon points="28,32 32,16 44,8 76,8 88,16 92,32 92,68 85,74 35,74 28,68" fill="#dddade"/><rect x="48" y="114" width="9" height="12" fill="#3a3f47"/><rect x="63" y="114" width="9" height="12" fill="#343943"/><polygon points="45,126 59,126 60,133 44,133" fill="#2f2b28"/><polygon points="61,126 75,126 76,133 60,133" fill="#2f2b28"/><polygon points="38,76 82,76 88,84 88,108 84,116 36,116 32,108 32,84" fill="#46684f"/><polygon points="48,73 72,73 74,82 46,82" fill="#35503c"/><rect x="59" y="82" width="2" height="27" fill="#cfd4c8"/><polygon points="38,34 82,34 86,44 86,56 80,66 70,70 50,70 40,66 34,56 34,44" fill="#fbeed9"/><polygon points="29,63 41,63 39,75 31,75" fill="#eae8e1"/><polygon points="30,75 40,75 38,87 32,87" fill="#d8d5cc"/><rect x="31" y="87" width="9" height="5" fill="#35503c"/><polygon points="79,63 91,63 89,75 81,75" fill="#eae8e1"/><polygon points="80,75 90,75 88,87 82,87" fill="#d8d5cc"/><rect x="80" y="87" width="9" height="5" fill="#35503c"/><polygon points="31,40 31,24 39,13 53,9 67,9 81,13 89,24 89,40 82,31 78,41 72,30 66,40 59,29 51,40 45,30 39,41 35,31" fill="#efedf2"/><polygon points="83,19 84.8,23.2 89.4,23.4 86.2,26.4 87.2,30.9 83,28.6 78.8,30.9 79.8,26.4 76.6,23.4 81.2,23.2" fill="#f2c14e"/><rect x="36" y="57" width="9" height="4" fill="#f2a18c" opacity=".55"/><rect x="75" y="57" width="9" height="4" fill="#f2a18c" opacity=".55"/><polygon points="45,54 55,54 54,62 46,62" fill="#5d4750"/><polygon points="41,52 59,50 59,54 41,57" fill="#463832"/><polygon points="65,54 75,54 74,62 66,62" fill="#5d4750"/><polygon points="61,50 79,52 79,57 61,54" fill="#463832"/><polygon points="57,63 63,63 62,66 58,66" fill="#b06a4f"/></g></svg>
+      </span>
+    </div>
+    <p class="tool-lead">思いついたときに、短くひとこと。1日に何件でも書けます。</p>
+
+    <form class="composer" id="composerForm">
+      <label for="newText">いまのひとこと</label>
+      <textarea id="newText" rows="2" maxlength="140" placeholder="例：朝の空気が気持ちよかった" autocomplete="off"></textarea>
+      <div class="composer-foot">
+        <span class="char-hint"><span id="charCount">0</span> / 140字</span>
+        <button class="btn btn-primary record-btn" id="recordBtn" type="submit">記録する</button>
+      </div>
+    </form>
+
+    <div class="entries-head">
+      <h2>これまでのひとこと</h2>
+      <button class="btn btn-small" id="copyTextBtn" type="button">テキストでコピー</button>
+    </div>
+    <div id="entriesRoot"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===== 保存の約束：道具ごとにキーを分ける ===== */
+  var KEYS = {
+    hitokoto: "watashino-dougudana.hitokoto.v1"
+  };
+  var APP_ID = "watashino-dougudana";
+
+  function loadJSON(key, fallback){
+    try{
+      var raw = localStorage.getItem(key);
+      if(!raw) return fallback;
+      var v = JSON.parse(raw);
+      return v == null ? fallback : v;
+    }catch(e){ return fallback; }
+  }
+  function saveJSON(key, value){
+    try{ localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch(e){ return false; }
+  }
+
+  /* ===== 今日のひとこと：データ層（この道具専用） ===== */
+  var Hitokoto = {
+    entries: [],
+    load: function(){
+      var v = loadJSON(KEYS.hitokoto, []);
+      this.entries = Array.isArray(v) ? v.filter(function(e){ return e && typeof e.text === "string" && e.createdAt; }) : [];
+    },
+    save: function(){ return saveJSON(KEYS.hitokoto, this.entries); },
+    add: function(text){
+      var now = new Date();
+      var entry = {
+        id: "h" + now.getTime().toString(36) + Math.floor(Math.random()*1e6).toString(36),
+        text: text,
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString()
+      };
+      this.entries.unshift(entry);
+      this.save();
+      return entry;
+    },
+    update: function(id, text){
+      for(var i=0;i<this.entries.length;i++){
+        if(this.entries[i].id === id){
+          this.entries[i].text = text;
+          this.entries[i].updatedAt = new Date().toISOString();
+          this.save();
+          return true;
+        }
+      }
+      return false;
+    },
+    remove: function(id){
+      this.entries = this.entries.filter(function(e){ return e.id !== id; });
+      this.save();
+    },
+    clear: function(){ this.entries = []; this.save(); },
+    toText: function(){
+      var sorted = this.entries.slice().sort(function(a,b){ return a.createdAt < b.createdAt ? 1 : -1; });
+      var lines = [], lastDay = null;
+      sorted.forEach(function(e){
+        var d = new Date(e.createdAt);
+        var day = fmtDay(d);
+        if(day !== lastDay){ lines.push(""); lines.push("■ " + day + "（" + "日月火水木金土"[d.getDay()] + "）"); lastDay = day; }
+        lines.push(fmtTime(d) + "　" + e.text.replace(/\n/g, " "));
+      });
+      return lines.join("\n").replace(/^\n+/, "");
+    }
+  };
+
+  /* ===== 日付ユーティリティ ===== */
+  function pad(n){ return (n<10?"0":"")+n; }
+  function fmtDay(d){ return d.getFullYear() + "/" + pad(d.getMonth()+1) + "/" + pad(d.getDate()); }
+  function fmtTime(d){ return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function dayKey(iso){ var d = new Date(iso); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function todayKey(){ return dayKey(new Date().toISOString()); }
+
+  /* ===== 画面切り替え ===== */
+  var viewShelf = document.getElementById("view-shelf");
+  var viewHitokoto = document.getElementById("view-hitokoto");
+  function showShelf(){
+    viewHitokoto.hidden = true;
+    viewShelf.hidden = false;
+    renderShelfMeta();
+    window.scrollTo(0,0);
+  }
+  function showHitokoto(){
+    viewShelf.hidden = true;
+    viewHitokoto.hidden = false;
+    renderEntries();
+    window.scrollTo(0,0);
+  }
+  document.getElementById("openHitokoto").addEventListener("click", showHitokoto);
+  document.getElementById("backToShelf").addEventListener("click", showShelf);
+
+  function renderShelfMeta(){
+    var n = Hitokoto.entries.length;
+    document.getElementById("hitokotoCount").textContent = n > 0 ? n + "件" : "";
+  }
+
+  /* ===== 相棒 ===== */
+  var wrap = document.getElementById("companionWrap");
+  var bubbleText = document.getElementById("bubbleText");
+  var bubbleSub = document.getElementById("bubbleSub");
+  var happyTimer = null;
+  var tapLines = [
+    ["ぽんっ。","タップありがとう"],
+    ["ここにいますよ。","いつでもどうぞ"],
+    ["今日もいい日にしましょう。",""],
+    ["なにか書きたくなったら、下の道具へ。",""],
+    ["ゆっくりで大丈夫です。","急がなくていいんです"]
+  ];
+  var tapIdx = 0;
+  function cheer(main, sub, ms){
+    bubbleText.textContent = main;
+    bubbleSub.textContent = sub || "";
+    wrap.classList.remove("is-happy");
+    void wrap.offsetWidth;
+    wrap.classList.add("is-happy");
+    if(happyTimer) clearTimeout(happyTimer);
+    happyTimer = setTimeout(function(){ wrap.classList.remove("is-happy"); }, ms || 1400);
+  }
+  document.getElementById("companionBtn").addEventListener("click", function(){
+    var line = tapLines[tapIdx % tapLines.length];
+    tapIdx++;
+    cheer(line[0], line[1], 1200);
+  });
+
+  /* ===== トースト ===== */
+  var toastEl = document.getElementById("toast"), toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2400);
+  }
+
+  /* ===== ひとこと：書く ===== */
+  var newText = document.getElementById("newText");
+  var charCount = document.getElementById("charCount");
+  newText.addEventListener("input", function(){ charCount.textContent = newText.value.length; });
+  document.getElementById("composerForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var text = newText.value.trim();
+    if(!text){ toast("ひとことを書いてから記録してください"); newText.focus(); return; }
+    Hitokoto.add(text);
+    newText.value = "";
+    charCount.textContent = "0";
+    renderEntries();
+    renderShelfMeta();
+    toast("記録しました");
+    cheer("書けたね！", "今日のひとことに追加しました", 1500);
+  });
+
+  /* ===== ひとこと：一覧（日付ごと・新しい順） ===== */
+  var entriesRoot = document.getElementById("entriesRoot");
+  var editingId = null, confirmingId = null;
+
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text != null) n.textContent = text;
+    return n;
+  }
+
+  function renderEntries(){
+    entriesRoot.innerHTML = "";
+    if(Hitokoto.entries.length === 0){
+      var empty = el("div", "empty-state");
+      var big = el("span", "big", "まだ、ひとことはありません");
+      empty.appendChild(big);
+      empty.appendChild(document.createTextNode("最初の一言を、上の欄から書いてみてください。"));
+      entriesRoot.appendChild(empty);
+      return;
+    }
+    var sorted = Hitokoto.entries.slice().sort(function(a,b){ return a.createdAt < b.createdAt ? 1 : -1; });
+    var groups = [], byKey = {};
+    sorted.forEach(function(e){
+      var k = dayKey(e.createdAt);
+      if(!byKey[k]){ byKey[k] = { key:k, date:new Date(e.createdAt), items:[] }; groups.push(byKey[k]); }
+      byKey[k].items.push(e);
+    });
+    groups.forEach(function(g){
+      var sec = el("div", "day-group");
+      var title = el("h3", "day-title");
+      title.appendChild(el("span", null, fmtDay(g.date)));
+      title.appendChild(el("span", "dow", "（" + "日月火水木金土"[g.date.getDay()] + "）"));
+      if(g.key === todayKey()) title.appendChild(el("span", "today-badge", "今日"));
+      sec.appendChild(title);
+      g.items.forEach(function(e){ sec.appendChild(renderEntry(e)); });
+      entriesRoot.appendChild(sec);
+    });
+  }
+
+  function renderEntry(e){
+    var box = el("article", "entry");
+    var d = new Date(e.createdAt);
+    var edited = e.updatedAt && e.updatedAt !== e.createdAt;
+
+    if(editingId === e.id){
+      var editWrap = el("div", "entry-edit");
+      var ta = document.createElement("textarea");
+      ta.value = e.text; ta.maxLength = 140; ta.rows = 2;
+      ta.setAttribute("aria-label", "ひとことを編集");
+      editWrap.appendChild(ta);
+      var row = el("div", "btn-row");
+      var saveBtn = el("button", "btn btn-primary btn-small", "保存する");
+      saveBtn.type = "button";
+      saveBtn.addEventListener("click", function(){
+        var t = ta.value.trim();
+        if(!t){ toast("空のひとことは保存できません"); return; }
+        Hitokoto.update(e.id, t);
+        editingId = null;
+        renderEntries();
+        toast("直しました");
+      });
+      var cancelBtn = el("button", "btn btn-small", "やめる");
+      cancelBtn.type = "button";
+      cancelBtn.addEventListener("click", function(){ editingId = null; renderEntries(); });
+      row.appendChild(saveBtn); row.appendChild(cancelBtn);
+      editWrap.appendChild(row);
+      box.appendChild(editWrap);
+      setTimeout(function(){ ta.focus(); }, 30);
+      return box;
+    }
+
+    if(confirmingId === e.id){
+      var conf = el("div", "entry-confirm");
+      conf.appendChild(el("p", null, "このひとことを削除しますか？"));
+      var crow = el("div", "btn-row");
+      var yes = el("button", "btn btn-danger btn-small", "削除する");
+      yes.type = "button";
+      yes.addEventListener("click", function(){
+        Hitokoto.remove(e.id);
+        confirmingId = null;
+        renderEntries();
+        renderShelfMeta();
+        toast("削除しました");
+      });
+      var no = el("button", "btn btn-small", "やめておく");
+      no.type = "button";
+      no.addEventListener("click", function(){ confirmingId = null; renderEntries(); });
+      crow.appendChild(yes); crow.appendChild(no);
+      conf.appendChild(crow);
+      box.appendChild(conf);
+      return box;
+    }
+
+    box.appendChild(el("p", "entry-text", e.text));
+    var foot = el("div", "entry-foot");
+    foot.appendChild(el("span", "entry-time", fmtTime(d) + (edited ? "（編集済み）" : "")));
+    var editBtn = el("button", "entry-btn", "編集");
+    editBtn.type = "button";
+    editBtn.addEventListener("click", function(){ editingId = e.id; confirmingId = null; renderEntries(); });
+    var delBtn = el("button", "entry-btn danger", "削除");
+    delBtn.type = "button";
+    delBtn.addEventListener("click", function(){ confirmingId = e.id; editingId = null; renderEntries(); });
+    foot.appendChild(editBtn); foot.appendChild(delBtn);
+    box.appendChild(foot);
+    return box;
+  }
+
+  /* ===== ひとこと：テキストでコピー ===== */
+  document.getElementById("copyTextBtn").addEventListener("click", function(){
+    if(Hitokoto.entries.length === 0){ toast("まだ記録がありません"); return; }
+    var text = Hitokoto.toText();
+    function done(){ toast("テキストをコピーしました"); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ toast("コピーできませんでした"); }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    }else{ fallback(); }
+  });
+
+  /* ===== データ管理：書き出し／読み込み／全削除 ===== */
+  var dataStatus = document.getElementById("dataStatus");
+  function setStatus(msg, kind){
+    dataStatus.textContent = msg || "";
+    dataStatus.className = "status-msg" + (kind ? " " + kind : "");
+  }
+  function collectAll(){
+    return {
+      app: APP_ID,
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      tools: { hitokoto: Hitokoto.entries }
+    };
+  }
+  document.getElementById("exportJsonBtn").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(collectAll(), null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    var now = new Date();
+    a.href = url;
+    a.download = "watashino-dougudana_" + now.getFullYear() + pad(now.getMonth()+1) + pad(now.getDate()) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    setStatus("ファイルを書き出しました。大切に保管してください。", "ok");
+  });
+
+  var importFile = document.getElementById("importFile");
+  document.getElementById("importJsonBtn").addEventListener("click", function(){ importFile.click(); });
+  importFile.addEventListener("change", function(){
+    var file = importFile.files && importFile.files[0];
+    importFile.value = "";
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var data = JSON.parse(String(reader.result));
+        if(!data || data.app !== APP_ID || !data.tools || !Array.isArray(data.tools.hitokoto)){
+          setStatus("この道具棚のファイルではないようです。読み込みをやめました。", "err");
+          return;
+        }
+        var items = data.tools.hitokoto.filter(function(e){ return e && typeof e.text === "string" && e.createdAt; });
+        Hitokoto.entries = items;
+        Hitokoto.save();
+        renderShelfMeta();
+        setStatus("読み込みました（ひとこと " + items.length + " 件）。以前の記録は、読み込んだ内容に置き換わりました。", "ok");
+        cheer("おかえりなさい。", "記録を読み込みました", 1400);
+      }catch(e){
+        setStatus("ファイルを読み取れませんでした。JSONファイルか確認してください。", "err");
+      }
+    };
+    reader.onerror = function(){ setStatus("ファイルを読み取れませんでした。", "err"); };
+    reader.readAsText(file);
+  });
+
+  var deleteConfirm = document.getElementById("deleteConfirm");
+  document.getElementById("deleteAllBtn").addEventListener("click", function(){
+    deleteConfirm.hidden = false;
+    setStatus("");
+  });
+  document.getElementById("deleteAllNo").addEventListener("click", function(){
+    deleteConfirm.hidden = true;
+  });
+  document.getElementById("deleteAllYes").addEventListener("click", function(){
+    Object.keys(KEYS).forEach(function(k){ try{ localStorage.removeItem(KEYS[k]); }catch(e){} });
+    Hitokoto.entries = [];
+    editingId = null; confirmingId = null;
+    deleteConfirm.hidden = true;
+    renderShelfMeta();
+    setStatus("すべてのデータを削除しました。", "ok");
+    bubbleText.textContent = "まっさらになりました。";
+    bubbleSub.textContent = "またここから始められます";
+  });
+
+  /* ===== 初期化 ===== */
+  Hitokoto.load();
+  renderShelfMeta();
+  (function greet(){
+    var h = new Date().getHours();
+    if(h >= 5 && h < 11){ bubbleText.textContent = "おはようございます。"; bubbleSub.textContent = "今日のひとこと、待っています"; }
+    else if(h >= 11 && h < 17){ bubbleText.textContent = "こんにちは。"; bubbleSub.textContent = "タップすると反応します"; }
+    else if(h >= 17 && h < 23){ bubbleText.textContent = "おつかれさまです。"; bubbleSub.textContent = "今日のひとこと、書いていきませんか"; }
+    else { bubbleText.textContent = "夜ふかしですね。"; bubbleSub.textContent = "ひとこと残して、休みましょう"; }
+  })();
+})();
+</script>
+</body>
+</html>
